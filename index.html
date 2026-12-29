@@ -78,8 +78,9 @@
   <p>Click on two cards.</p>
   <p>If they are the same, they stay open.</p>
   <p>If they are different, they close again.</p>
-  <p>Find all 6 pairs to win.</p>
-  <button onclick="start()">Start</button>
+  <p>Find all the pairs to win.</p>
+  <button onclick="start('easy')">Easy</button>
+  <button onclick="start('hard')">Hard</button>
 </div>
 
 <div id="game">
@@ -87,6 +88,7 @@
   <h1>Memory Game</h1>
   <p id="message">Find the pairs</p>
   <p id="moves">Moves: 0</p>
+  <p id="timer">Time: 0s</p>
   <div class="board" id="board"></div>
 </div>
 
@@ -94,25 +96,53 @@
   <img src="db78470793db734982c0442664b0ba36.jpg">
   <h1>You win the game</h1>
   <p id="final-moves">Moves: 0</p>
+  <p id="final-time">Time: 0s</p>
   <button onclick="restart()">Play again</button>
 </div>
 
 <script>
-let emojis = ['🐱','🐱','💗','💗','⭐','⭐','🦄','🦄','🐰','🐰','🌸','🌸'];
+let emojis = [];
+let pairs = 6;
 let first = null;
 let second = null;
 let lock = false;
 let found = 0;
 let moves = 0;
+let seconds = 0;
+let timer = null;
 
 function showRules() {
   document.getElementById('home').style.display = 'none';
   document.getElementById('rules').style.display = 'block';
 }
 
-function start() {
+function start(level) {
+  if (level === 'hard') {
+    emojis = ['🐱','🐱','💗','💗','⭐','⭐','🦄','🦄','🐰','🐰','🌸','🌸','🍓','🍓','🎀','🎀'];
+    pairs = 8;
+  } else {
+    emojis = ['🐱','🐱','💗','💗','⭐','⭐','🦄','🦄','🐰','🐰','🌸','🌸'];
+    pairs = 6;
+  }
+  first = null;
+  second = null;
+  lock = false;
+  found = 0;
+  moves = 0;
+  seconds = 0;
+  document.getElementById('moves').textContent = 'Moves: 0';
+  document.getElementById('timer').textContent = 'Time: 0s';
+  document.getElementById('message').textContent = 'Find the pairs';
   document.getElementById('rules').style.display = 'none';
+  document.getElementById('final').style.display = 'none';
   document.getElementById('game').style.display = 'block';
+  shuffle();
+  makeBoard();
+  clearInterval(timer);
+  timer = setInterval(function() {
+    seconds = seconds + 1;
+    document.getElementById('timer').textContent = 'Time: ' + seconds + 's';
+  }, 1000);
 }
 
 function shuffle() {
@@ -152,12 +182,14 @@ function flip(card) {
     found = found + 1;
     first = null;
     second = null;
-    if (found === 6) {
+    if (found === pairs) {
+      clearInterval(timer);
       document.getElementById('final-moves').textContent = 'Moves: ' + moves;
+      document.getElementById('final-time').textContent = 'Time: ' + seconds + 's';
       document.getElementById('game').style.display = 'none';
       document.getElementById('final').style.display = 'block';
     } else {
-      document.getElementById('message').textContent = 'Good, found ' + found + ' / 6';
+      document.getElementById('message').textContent = 'Good, found ' + found + ' / ' + pairs;
     }
   } else {
     lock = true;
@@ -174,21 +206,9 @@ function flip(card) {
 }
 
 function restart() {
-  first = null;
-  second = null;
-  lock = false;
-  found = 0;
-  moves = 0;
-  document.getElementById('moves').textContent = 'Moves: 0';
-  document.getElementById('message').textContent = 'Find the pairs';
   document.getElementById('final').style.display = 'none';
-  document.getElementById('game').style.display = 'block';
-  shuffle();
-  makeBoard();
+  document.getElementById('rules').style.display = 'block';
 }
-
-shuffle();
-makeBoard();
 </script>
 </body>
 </html>
