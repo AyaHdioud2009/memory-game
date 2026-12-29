@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Memory Game</title>
+<style>
+  body {
+    background-color: pink;
+    text-align: center;
+    font-family: Arial;
+    padding-top: 30px;
+  }
+  h1 {
+    color: darkmagenta;
+    font-size: 40px;
+  }
+  p {
+    font-size: 22px;
+    color: darkmagenta;
+  }
+  .board {
+    display: grid;
+    grid-template-columns: repeat(4, 75px);
+    gap: 12px;
+    justify-content: center;
+    margin: 20px;
+  }
+  .card {
+    width: 75px;
+    height: 75px;
+    background-color: deeppink;
+    color: white;
+    font-size: 40px;
+    border: none;
+    border-radius: 18px;
+  }
+  .open {
+    background-color: white;
+  }
+  .pink-btn {
+    background-color: deeppink;
+    color: white;
+    font-size: 24px;
+    padding: 15px 35px;
+    border: none;
+    border-radius: 25px;
+  }
+</style>
+</head>
+<body>
+  <h1>Memory Game</h1>
+  <p id="message">Find the pairs</p>
+  <p id="moves">Moves: 0</p>
+  <div class="board" id="board"></div>
+  <button class="pink-btn" onclick="restart()">Play again</button>
+
+<script>
+let emojis = ['🐱','🐱','💗','💗','⭐','⭐','🦄','🦄','🐰','🐰','🌸','🌸'];
+let first = null;
+let second = null;
+let lock = false;
+let found = 0;
+let moves = 0;
+
+function shuffle() {
+  emojis.sort(function() { return Math.random() - 0.5; });
+}
+
+function makeBoard() {
+  const board = document.getElementById('board');
+  board.innerHTML = '';
+  emojis.forEach(function(emoji) {
+    const card = document.createElement('button');
+    card.className = 'card';
+    card.textContent = '❓';
+    card.dataset.emoji = emoji;
+    card.onclick = function() { flip(card); };
+    board.appendChild(card);
+  });
+}
+
+function flip(card) {
+  if (lock || card === first || card.classList.contains('open')) {
+    return;
+  }
+  card.textContent = card.dataset.emoji;
+  card.classList.add('open');
+
+  if (!first) {
+    first = card;
+    return;
+  }
+
+  second = card;
+  moves = moves + 1;
+  document.getElementById('moves').textContent = 'Moves: ' + moves;
+
+  if (first.dataset.emoji === second.dataset.emoji) {
+    found = found + 1;
+    first = null;
+    second = null;
+    if (found === 6) {
+      document.getElementById('message').textContent = 'You win the game 🎉';
+    } else {
+      document.getElementById('message').textContent = 'Good, found ' + found + ' / 6';
+    }
+  } else {
+    lock = true;
+    setTimeout(function() {
+      first.textContent = '❓';
+      second.textContent = '❓';
+      first.classList.remove('open');
+      second.classList.remove('open');
+      first = null;
+      second = null;
+      lock = false;
+    }, 800);
+  }
+}
+
+function restart() {
+  first = null;
+  second = null;
+  lock = false;
+  found = 0;
+  moves = 0;
+  document.getElementById('moves').textContent = 'Moves: 0';
+  document.getElementById('message').textContent = 'Find the pairs';
+  shuffle();
+  makeBoard();
+}
+
+shuffle();
+makeBoard();
+</script>
+</body>
+</html>
