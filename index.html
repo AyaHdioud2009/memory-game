@@ -6,18 +6,42 @@
 <title>Memory Game</title>
 <style>
   body {
-    background-color: pink;
+    background-color: white;
+    color: black;
     text-align: center;
     font-family: Arial;
-    padding-top: 30px;
+    padding-top: 20px;
   }
   h1 {
-    color: darkmagenta;
-    font-size: 40px;
+    color: black;
+    font-size: 42px;
   }
   p {
+    color: black;
     font-size: 22px;
-    color: darkmagenta;
+    padding: 0 25px;
+    line-height: 1.5;
+  }
+  img {
+    width: 280px;
+    max-width: 85%;
+  }
+  .crop {
+    height: 340px;
+    object-fit: cover;
+    object-position: center 68%;
+  }
+  .small {
+    width: 180px;
+  }
+  button {
+    background-color: black;
+    color: white;
+    font-size: 26px;
+    padding: 16px 42px;
+    margin: 15px;
+    border: none;
+    border-radius: 25px;
   }
   .board {
     display: grid;
@@ -29,31 +53,54 @@
   .card {
     width: 75px;
     height: 75px;
-    background-color: deeppink;
+    background-color: black;
     color: white;
     font-size: 40px;
-    border: none;
+    padding: 0;
+    margin: 0;
     border-radius: 18px;
   }
   .open {
     background-color: white;
+    border: 3px solid black;
   }
-  .pink-btn {
-    background-color: deeppink;
-    color: white;
-    font-size: 24px;
-    padding: 15px 35px;
-    border: none;
-    border-radius: 25px;
+  #rules, #game, #final {
+    display: none;
   }
 </style>
 </head>
 <body>
+
+<div id="home">
+  <img src="b7dd997517a74a29c587590ca85dfeb2.jpg">
+  <h1>I'm Aya</h1>
+  <button onclick="showRules()">Next</button>
+</div>
+
+<div id="rules">
+  <img class="crop" src="Screenshot_20261229-200227.jpg">
+  <h1>How to play</h1>
+  <p>Click on two cards.</p>
+  <p>If they are the same, they stay open.</p>
+  <p>If they are different, they close again.</p>
+  <p>Find all 6 pairs to win.</p>
+  <button onclick="start()">Start</button>
+</div>
+
+<div id="game">
+  <img class="small" src="cb0623596313428bcd99dc8b3290a8c5.jpg">
   <h1>Memory Game</h1>
   <p id="message">Find the pairs</p>
   <p id="moves">Moves: 0</p>
   <div class="board" id="board"></div>
-  <button class="pink-btn" onclick="restart()">Play again</button>
+</div>
+
+<div id="final">
+  <img src="db78470793db734982c0442664b0ba36.jpg">
+  <h1>You win the game</h1>
+  <p id="final-moves">Moves: 0</p>
+  <button onclick="restart()">Play again</button>
+</div>
 
 <script>
 let emojis = ['🐱','🐱','💗','💗','⭐','⭐','🦄','🦄','🐰','🐰','🌸','🌸'];
@@ -62,6 +109,16 @@ let second = null;
 let lock = false;
 let found = 0;
 let moves = 0;
+
+function showRules() {
+  document.getElementById('home').style.display = 'none';
+  document.getElementById('rules').style.display = 'block';
+}
+
+function start() {
+  document.getElementById('rules').style.display = 'none';
+  document.getElementById('game').style.display = 'block';
+}
 
 function shuffle() {
   emojis.sort(function() { return Math.random() - 0.5; });
@@ -101,7 +158,9 @@ function flip(card) {
     first = null;
     second = null;
     if (found === 6) {
-      document.getElementById('message').textContent = 'You win the game 🎉';
+      document.getElementById('final-moves').textContent = 'Moves: ' + moves;
+      document.getElementById('game').style.display = 'none';
+      document.getElementById('final').style.display = 'block';
     } else {
       document.getElementById('message').textContent = 'Good, found ' + found + ' / 6';
     }
@@ -127,6 +186,8 @@ function restart() {
   moves = 0;
   document.getElementById('moves').textContent = 'Moves: 0';
   document.getElementById('message').textContent = 'Find the pairs';
+  document.getElementById('final').style.display = 'none';
+  document.getElementById('game').style.display = 'block';
   shuffle();
   makeBoard();
 }
